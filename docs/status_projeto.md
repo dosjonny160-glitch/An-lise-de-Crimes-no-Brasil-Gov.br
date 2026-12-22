@@ -3,7 +3,7 @@
 ## Publicado no GitHub
 
 - Fonte oficial MJSP / Sinesp VDE documentada.
-- Scripts de inspeção dos arquivos e transformação com diagnóstico explícito.
+- Scripts de inspeção dos arquivos, transformação e coleta populacional IBGE/SIDRA com diagnóstico explícito.
 - Padronização defensiva de mês, UF, indicador, abrangência e medidas numéricas.
 - Testes unitários com dados de fixture sintéticos, usados apenas para validação do código.
 - Modelo analítico, recomendações de mapas, consultas Power Query e medidas DAX.
@@ -11,7 +11,7 @@
 
 ## Etapas que dependem dos arquivos oficiais
 
-1. Baixar os arquivos anuais BancoVDE diretamente do portal oficial.
+1. Baixar os arquivos anuais BancoVDE diretamente do portal oficial e executar a coleta populacional via SIDRA.
 2. Executar a inspeção e conferir as abas e cabeçalhos reais.
 3. Executar a transformação; corrigir manualmente eventuais novas variantes de esquema documentando os aliases.
 4. Conferir a cobertura de meses/UFs, a unidade de cada indicador e possíveis totais estaduais somados com dados municipais.
