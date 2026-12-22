@@ -60,3 +60,20 @@ def test_padronizar_planilha_fails_without_month():
     )
     with pytest.raises(ValueError, match="Campo obrigatório"):
         padronizar_planilha(raw)
+
+
+def test_normalizar_uf_accepts_excel_numeric_code():
+    assert normalizar_uf(23.0) == "CE"
+
+
+def test_padronizar_planilha_fails_explicitly_on_invalid_month():
+    raw = pd.DataFrame(
+        {
+            "UF": ["CE"],
+            "Evento": ["Homicídio doloso"],
+            "Mês": ["não informado"],
+            "Total": [10],
+        }
+    )
+    with pytest.raises(ValueError, match="mês/referência inválida"):
+        padronizar_planilha(raw)
