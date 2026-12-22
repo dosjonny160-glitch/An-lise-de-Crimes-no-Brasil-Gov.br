@@ -1,0 +1,55 @@
+name: Atualizar dados públicos Sinesp VDE
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/atualizar-dados-vde.yml"
+      - "scripts/00_baixar_base_vde.py"
+      - "scripts/01_inspecionar_bases.py"
+      - "scripts/02_preparar_bases.py"
+      - "src/seguranca_publica/**"
+      - "requirements.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar-vde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest ruff
+      - name: Baixar fonte pública do MJSP via recurso CKAN
+        run: python scripts/00_baixar_base_vde.py
+      - name: Inspecionar arquivos e leiautes
+        run: python scripts/01_inspecionar_bases.py
+      - name: Preparar tabela analítica
+        run: python scripts/02_preparar_bases.py
+      - name: Validar código e testes
+        run: |
+          ruff check src scripts tests
+          pytest -q
+      - name: Publicar dados agregados e manifestos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/processed/crimes_mensais.csv data/processed/relatorio_qualidade.json reports/inspecao_fontes.json data/raw/manifesto_mjsp.json
+          if git diff --cached --quiet; then
+            echo "A base Sinesp já está atualizada."
+            exit 0
+          fi
+          git commit -m "data: publish attributed Sinesp VDE aggregates"
+          git push origin main
