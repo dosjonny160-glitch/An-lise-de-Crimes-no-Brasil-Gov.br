@@ -1,0 +1,26 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# Microdados e saídas locais
+/data/raw/*
+!/data/raw/README.md
+/data/processed/*
+!/data/processed/README.md
+/data/reference/*
+!/data/reference/README.md
+/reports/*
+!/reports/README.md
+
+# IDE e SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
