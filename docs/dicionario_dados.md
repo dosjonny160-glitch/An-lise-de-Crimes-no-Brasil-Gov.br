@@ -28,12 +28,15 @@ A estrutura abaixo representa a saída do pipeline deste repositório. Os nomes 
 
 ## populacao_uf_ano.csv
 
+Gerada por scripts/03_coletar_populacao_ibge.py, por meio da API SIDRA do IBGE, tabela 6579, variável 9324. A tabela contém anos sem estimativa publicada; somente anos completos nas 27 UFs são aceitos.
+
 | Campo | Tipo | Definição |
 |---|---|---|
 | ano | inteiro | Ano de referência populacional. |
 | uf | texto | Sigla da UF. |
 | populacao | inteiro | População residente estimada, pessoas. |
-| fonte | texto | Identificação da tabela/variável SIDRA e data de coleta. |
+| fonte | texto | Identificação da tabela e variável SIDRA. |
+| data_coleta_utc | texto ISO 8601 | Instante de coleta do arquivo de referência. |
 
 ## Regras
 
