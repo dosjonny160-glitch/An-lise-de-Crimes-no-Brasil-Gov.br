@@ -105,8 +105,12 @@ def normalizar_uf(valor: object) -> str:
     if pd.isna(valor):
         return "Não informada"
     texto = str(valor).strip().upper()
+    if re.fullmatch(r"\d+\.0", texto):
+        texto = texto[:-2]
     if texto in UF_MAP:
         return texto
+    if re.fullmatch(r"\d{1,2}", texto):
+        texto = texto.zfill(2)
     if re.fullmatch(r"\d{2}", texto):
         return UF_BY_CODE.get(texto, "Não informada")
     sem_acento = normalizar_nome(valor)
@@ -187,8 +191,19 @@ def padronizar_planilha(
     n = len(raw)
     resultado = pd.DataFrame()
     resultado["data_referencia"] = raw[colunas["data_referencia"]].map(parsear_mes)
+    invalidas = resultado["data_referencia"].isna()
+    if invalidas.any():
+        exemplos = raw.loc[invalidas, colunas["data_referencia"]].head(5).tolist()
+        raise ValueError(
+            f"{int(invalidas.sum())} linhas com mês/referência inválida; exemplos: {exemplos}"
+        )
     resultado["uf"] = raw[colunas["uf"]].map(normalizar_uf)
     resultado["indicador"] = raw[colunas["indicador"]].astype("string").str.strip()
+    indicador_invalido = resultado["indicador"].isna() | resultado["indicador"].str.len().eq(0)
+    if indicador_invalido.any():
+        raise ValueError(
+            f"{int(indicador_invalido.sum())} linhas sem nome de indicador; a aba precisa ser revisada."
+        )
     for nome in [
         "municipio", "abrangencia", "agente", "arma", "faixa"
     ]:
@@ -209,10 +224,7 @@ def padronizar_planilha(
         col = colunas[nome]
         resultado[nome] = _quantidade(raw[col] if col is not None else None, n)
 
-    resultado = resultado.dropna(subset=["data_referencia"])
-    resultado = resultado[
-        resultado["indicador"].notna() & resultado["indicador"].str.len().gt(0)
-    ].copy()
+    resultado = resultado.copy()
     resultado["ano"] = resultado["data_referencia"].dt.year.astype("Int64")
     resultado["mes"] = resultado["data_referencia"].dt.month.astype("Int64")
     resultado["unidade_federativa"] = resultado["uf"].map(
