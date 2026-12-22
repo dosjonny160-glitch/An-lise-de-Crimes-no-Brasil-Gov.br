@@ -36,17 +36,18 @@ Para comparação entre UFs com tamanhos populacionais diferentes, podem ser cal
 
 medida do indicador no período / população residente de referência × 100.000
 
-A medida do numerador (ocorrências ou vítimas) deve ser explicitada. O denominador utilizado pelo projeto é a população residente estimada pelo IBGE/SIDRA, por UF e ano. A taxa é calculada somente quando a população daquele ano e UF estiver disponível. O resultado é taxa bruta do período em relação à população anual de referência, não é padronizado por idade e não deve ser interpretado como risco individual.
+A medida do numerador (ocorrências ou vítimas) deve ser explicitada. O denominador utilizado pelo projeto é a população residente estimada pelo IBGE/SIDRA, tabela 6579, variável 9324, por UF e ano; a consulta percorre os períodos disponíveis na tabela, sem preencher lacunas. A taxa é calculada somente quando a população daquele ano e UF estiver disponível. O resultado é taxa bruta do período em relação à população anual de referência, não é padronizado por idade e não deve ser interpretado como risco individual.
 
 ## 6. Etapas do pipeline
 
 1. Baixar planilhas BancoVDE na página oficial e salvá-las em data/raw/.
-2. Inspecionar as planilhas, abas, linhas de cabeçalho, datas e colunas.
-3. Identificar as colunas equivalentes a UF, indicador, mês, município e medidas numéricas por aliases documentados.
-4. Normalizar as siglas e nomes de UF, converter a referência para o primeiro dia do mês, normalizar quantidades e manter a proveniência.
-5. Verificar campos ausentes, datas inválidas, contagens negativas/fracionárias, registros duplicados e cobertura territorial/temporal.
-6. Importar as tabelas finais no Power BI e configurar dimensões, medidas e mapas.
-7. Validar manualmente pelo menos uma UF, um mês e um indicador contra a planilha oficial original.
+2. Coletar os denominadores populacionais via scripts/03_coletar_populacao_ibge.py.
+3. Inspecionar as planilhas, abas, linhas de cabeçalho, datas e colunas.
+4. Identificar as colunas equivalentes a UF, indicador, mês, município e medidas numéricas por aliases documentados.
+5. Normalizar as siglas e nomes de UF, converter a referência para o primeiro dia do mês, normalizar quantidades e manter a proveniência.
+6. Verificar campos ausentes, datas inválidas, contagens negativas/fracionárias, registros duplicados e cobertura territorial/temporal.
+7. Importar as tabelas finais no Power BI e configurar dimensões, medidas e mapas.
+8. Validar manualmente pelo menos uma UF, um mês e um indicador contra a planilha oficial original.
 
 Se o script não localizar cabeçalho ou colunas essenciais, a execução falha com mensagem de diagnóstico. Não há fallback que invente campos.
 
