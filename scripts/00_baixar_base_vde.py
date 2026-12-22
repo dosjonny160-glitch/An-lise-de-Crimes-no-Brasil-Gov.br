@@ -9,6 +9,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 SOURCE_PAGE = (
     "https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/"
@@ -45,11 +47,34 @@ def download_and_extract(raw_dir: Path, year: int = DEFAULT_YEAR) -> dict:
     target = raw_dir / f"BancoVDE {int(year)}.xlsx"
     temporary = target.with_suffix(".part.xlsx")
     try:
-        with requests.get(
+        session = requests.Session()
+        session.mount(
+            "https://",
+            HTTPAdapter(
+                max_retries=Retry(
+                    total=8,
+                    connect=8,
+                    read=4,
+                    backoff_factor=4,
+                    status_forcelist=(429, 500, 502, 503, 504),
+                    allowed_methods=frozenset({"GET"}),
+                    respect_retry_after_header=True,
+                )
+            ),
+        )
+        headers = {
+            "User-Agent": (
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+            "Accept": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*",
+            "Referer": SOURCE_PAGE,
+        }
+        with session.get(
             url,
             stream=True,
-            timeout=(30, 300),
-            headers={"User-Agent": "sinesp-vde-portfolio/1.0"},
+            timeout=(45, 300),
+            headers=headers,
         ) as response:
             response.raise_for_status()
             if urlparse(response.url).hostname not in ALLOWED_HOSTS:
