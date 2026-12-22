@@ -106,6 +106,8 @@ Campos padronizados:
 │   ├── __init__.py
 │   └── transform.py
 ├── tests/test_transform.py
+├── requirements.txt
+├── pyproject.toml
 ├── .gitignore
 ├── pyproject.toml
 └── requirements.txt
@@ -132,6 +134,7 @@ python scripts/01_inspecionar_bases.py
 
 # 3. Padronize os dados e gere os CSVs para o Power BI:
 python scripts/02_preparar_bases.py
+python scripts/03_coletar_populacao_ibge.py
 
 # 4. Valide o projeto:
 pip install pytest ruff
