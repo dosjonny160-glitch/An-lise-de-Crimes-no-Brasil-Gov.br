@@ -43,7 +43,7 @@ def download_and_extract(raw_dir: Path, year: int = DEFAULT_YEAR) -> dict:
         raise ValueError("A URL de origem deve pertencer ao domínio oficial Gov.br.")
 
     target = raw_dir / f"BancoVDE {int(year)}.xlsx"
-    temporary = target.with_suffix(".xlsx.part")
+    temporary = target.with_suffix(".part.xlsx")
     try:
         with requests.get(
             url,
