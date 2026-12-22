@@ -168,3 +168,10 @@ Para mapas, use a dimensão de UFs com nome completo e país “Brasil”. Class
 - [Dados Nacionais de Segurança Pública — MJSP](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica)
 - [Sinesp VDE — Validador de Dados Estatísticos](https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/diretoria-de-gestao-e-integracao-de-informacoes-1/produtos/vde/)
 - [IBGE SIDRA — tabela 6579](https://sidra.ibge.gov.br/tabela/6579)
+
+
+## Atualização automatizada de dados reais
+
+Execute `python scripts/00_baixar_base_vde.py`, depois `python scripts/01_inspecionar_bases.py` e `python scripts/02_preparar_bases.py`. O workflow `.github/workflows/atualizar-dados-vde.yml` executa essas etapas, testa o pipeline e publica somente a tabela tratada, os relatórios e o manifesto de procedência. Os XLSX e o ZIP bruto permanecem fora do Git.
+
+Consulte [data/attribution.md](data/attribution.md) para licença e atribuição da fonte.
