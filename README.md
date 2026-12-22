@@ -129,12 +129,14 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 
 # 1. Baixe os arquivos anuais BancoVDE na página oficial e salve em data/raw/
-# 2. Inspecione as abas, colunas e cobertura dos arquivos:
+# 2. Colete a população residente por UF via API SIDRA:
+python scripts/03_coletar_populacao_ibge.py
+
+# 3. Inspecione as abas, colunas e cobertura dos arquivos:
 python scripts/01_inspecionar_bases.py
 
-# 3. Padronize os dados e gere os CSVs para o Power BI:
+# 4. Padronize os dados e gere o CSV para o Power BI:
 python scripts/02_preparar_bases.py
-python scripts/03_coletar_populacao_ibge.py
 
 # 4. Valide o projeto:
 pip install pytest ruff
