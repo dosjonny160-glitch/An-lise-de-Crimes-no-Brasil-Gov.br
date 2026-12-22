@@ -1,0 +1,125 @@
+/*
+  MODELO SEMÂNTICO
+  Tabelas: FatoSeguranca, FatoPopulacao, DimData, DimAno, DimUF,
+           DimIndicador, DimAbrangencia.
+  Relacionamentos 1:* com filtro unidirecional das dimensões para as fatos.
+  Ocorrências e vítimas são medidas distintas. Não somar as duas.
+*/
+
+DimUF =
+ADDCOLUMNS (
+    DISTINCT (
+        SELECTCOLUMNS (
+            FatoSeguranca,
+            "uf", FatoSeguranca[uf],
+            "unidade_federativa", FatoSeguranca[unidade_federativa],
+            "regiao", FatoSeguranca[regiao]
+        )
+    ),
+    "pais", "Brasil"
+)
+
+DimAno =
+DISTINCT (
+    UNION (
+        SELECTCOLUMNS ( FatoSeguranca, "Ano", FatoSeguranca[ano] ),
+        SELECTCOLUMNS ( FatoPopulacao, "Ano", FatoPopulacao[ano] )
+    )
+)
+
+DimData =
+VAR DataInicial = MINX ( FatoSeguranca, FatoSeguranca[data_referencia] )
+VAR DataFinal = MAXX ( FatoSeguranca, FatoSeguranca[data_referencia] )
+RETURN
+    ADDCOLUMNS (
+        CALENDAR ( DataInicial, DataFinal ),
+        "Ano", YEAR ( [Date] ),
+        "MesNumero", MONTH ( [Date] ),
+        "AnoMes", FORMAT ( [Date], "YYYY-MM" ),
+        "MesNome", FORMAT ( [Date], "mmm" )
+    )
+
+DimIndicador =
+DISTINCT (
+    SELECTCOLUMNS (
+        FatoSeguranca,
+        "indicador", FatoSeguranca[indicador]
+    )
+)
+
+DimAbrangencia =
+DISTINCT (
+    SELECTCOLUMNS (
+        FatoSeguranca,
+        "abrangencia", FatoSeguranca[abrangencia]
+    )
+)
+
+Total de ocorrências =
+SUM ( FatoSeguranca[total_ocorrencias] )
+
+Total de vítimas =
+SUM ( FatoSeguranca[total_vitimas] )
+
+Vítimas femininas =
+SUM ( FatoSeguranca[vitimas_feminino] )
+
+Vítimas masculinas =
+SUM ( FatoSeguranca[vitimas_masculino] )
+
+Vítimas sem sexo informado =
+SUM ( FatoSeguranca[vitimas_nao_informado] )
+
+População residente =
+SUM ( FatoPopulacao[populacao] )
+
+Taxa de ocorrências por 100 mil habitantes =
+DIVIDE (
+    [Total de ocorrências],
+    [População residente]
+) * 100000
+
+Taxa de vítimas por 100 mil habitantes =
+DIVIDE (
+    [Total de vítimas],
+    [População residente]
+) * 100000
+
+Ocorrências no período anterior =
+CALCULATE (
+    [Total de ocorrências],
+    DATEADD ( DimData[Date], -1, YEAR )
+)
+
+Vítimas no período anterior =
+CALCULATE (
+    [Total de vítimas],
+    DATEADD ( DimData[Date], -1, YEAR )
+)
+
+Variação percentual de ocorrências =
+DIVIDE (
+    [Total de ocorrências] - [Ocorrências no período anterior],
+    [Ocorrências no período anterior]
+)
+
+Variação percentual de vítimas =
+DIVIDE (
+    [Total de vítimas] - [Vítimas no período anterior],
+    [Vítimas no período anterior]
+)
+
+Último mês disponível =
+CALCULATE (
+    MAX ( FatoSeguranca[data_referencia] ),
+    REMOVEFILTERS ( DimData )
+)
+
+Quantidade de UFs com registros =
+CALCULATE (
+    DISTINCTCOUNT ( FatoSeguranca[uf] ),
+    FatoSeguranca[uf] <> "Não informada"
+)
+
+Quantidade de indicadores selecionados =
+DISTINCTCOUNT ( FatoSeguranca[indicador] )
