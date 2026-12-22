@@ -1,0 +1,22 @@
+{
+  "name": "Segurança Pública — Brasil",
+  "dataColors": [
+    "#17324D",
+    "#E07A39",
+    "#2A9D8F",
+    "#6C5CE7",
+    "#C44536",
+    "#457B9D",
+    "#A3B18A",
+    "#8D6A9F"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1D2733",
+  "tableAccent": "#2A9D8F",
+  "good": "#2E8B57",
+  "neutral": "#D6A84F",
+  "bad": "#C44536",
+  "maximum": "#17324D",
+  "center": "#E8EEF2",
+  "minimum": "#FFFFFF"
+}
