@@ -19,50 +19,108 @@ from seguranca_publica.transform import UF_MAP  # noqa: E402
 SIDRA_URL = "https://apisidra.ibge.gov.br/values/t/6579/n3/all/v/9324/p/last%2022"
 
 
+def parsear_resposta_sidra(payload: list[dict]) -> pd.DataFrame:
+    """Interpreta resposta SIDRA usando nomes de campos e validação territorial."""
+    if not isinstance(payload, list) or len(payload) < 2 or not isinstance(payload[0], dict):
+        raise ValueError("API SIDRA não retornou dados tabulares no formato esperado.")
+
+    cabecalho = payload[0]
+    tabela = pd.DataFrame(payload[1:])
+    if tabela.empty:
+        raise ValueError("API SIDRA retornou uma tabela sem linhas.")
+
+    codigos_uf = {info[2] for info in UF_MAP.values()}
+    campos = {
+        str(chave): "".join(
+            ch for ch in str(rotulo).lower()
+            if ch.isalnum()
+        )
+        for chave, rotulo in cabecalho.items()
+    }
+
+    uf_col = next(
+        (
+            chave for chave, rotulo in campos.items()
+            if ("unidadedafederacao" in rotulo or rotulo in {"ufcodigo", "ufcod"})
+            and "codigo" in rotulo
+        ),
+        None,
+    )
+    ano_col = next(
+        (
+            chave for chave, rotulo in campos.items()
+            if "ano" in rotulo and "codigo" in rotulo
+        ),
+        None,
+    )
+    valor_col = next(
+        (chave for chave, rotulo in campos.items() if rotulo in {"valor", "v"}),
+        None,
+    )
+
+    # Fallback por conteúdo, usado somente quando o rótulo da API mudar.
+    if uf_col is None:
+        candidatos = []
+        for coluna in tabela.columns:
+            valores = set(
+                tabela[coluna].dropna().astype(str).str.replace(r"\.0$", "", regex=True)
+            )
+            if valores and valores.issubset(codigos_uf) and len(valores) >= 20:
+                candidatos.append(str(coluna))
+        if len(candidatos) == 1:
+            uf_col = candidatos[0]
+
+    anos_validos = set(range(2000, 2100))
+    if ano_col is None:
+        candidatos = []
+        for coluna in tabela.columns:
+            valores = pd.to_numeric(tabela[coluna], errors="coerce").dropna()
+            if len(valores) and set(valores.astype(int)).issubset(anos_validos):
+                candidatos.append(str(coluna))
+        if len(candidatos) == 1:
+            ano_col = candidatos[0]
+
+    if valor_col is None and "V" in tabela.columns:
+        valor_col = "V"
+
+    ausentes = [
+        nome for nome, coluna in {
+            "código UF": uf_col, "ano": ano_col, "valor populacional": valor_col
+        }.items() if coluna is None
+    ]
+    if ausentes:
+        raise ValueError(
+            f"Não foi possível localizar campos SIDRA para {ausentes}. "
+            f"Cabeçalhos da API: {cabecalho}"
+        )
+
+    resultado = pd.DataFrame()
+    resultado["codigo_uf_ibge"] = (
+        tabela[uf_col].astype("string").str.replace(r"\.0$", "", regex=True).str.zfill(2)
+    )
+    resultado["ano"] = pd.to_numeric(tabela[ano_col], errors="coerce")
+    resultado["populacao"] = pd.to_numeric(
+        tabela[valor_col].astype("string")
+        .str.replace(r"\.", "", regex=True)
+        .str.replace(",", ".", regex=False),
+        errors="coerce",
+    )
+    codigo_para_uf = {codigo: sigla for sigla, (_, _, codigo) in UF_MAP.items()}
+    resultado["uf"] = resultado["codigo_uf_ibge"].map(codigo_para_uf)
+    resultado = resultado.dropna(subset=["uf", "ano", "populacao"]).copy()
+    resultado["ano"] = resultado["ano"].astype(int)
+    resultado["populacao"] = resultado["populacao"].astype("int64")
+    resultado = resultado[resultado["populacao"] > 0]
+    resultado["unidade_federativa"] = resultado["uf"].map(
+        {sigla: info[0] for sigla, info in UF_MAP.items()}
+    )
+    return resultado[["ano", "uf", "unidade_federativa", "populacao"]]
+
+
 def coletar_populacao(timeout: int = 120) -> pd.DataFrame:
     resposta = requests.get(SIDRA_URL, timeout=timeout)
     resposta.raise_for_status()
-    payload = resposta.json()
-    if not isinstance(payload, list) or len(payload) < 2:
-        raise ValueError("API SIDRA não retornou dados no formato esperado.")
-    tabela = pd.DataFrame(payload[1:], columns=payload[0])
-
-    # Os códigos geográficos e de período são lidos do metadado da própria resposta.
-    required = {"D1C", "D1N", "D3C", "V"}
-    if not required.issubset(tabela.columns):
-        raise ValueError(
-            "Esquema SIDRA diferente do esperado. "
-            f"Campos necessários: {sorted(required)}; recebidos: {list(tabela.columns)}"
-        )
-
-    dados = tabela.rename(
-        columns={
-            "D1C": "codigo_uf_ibge",
-            "D1N": "unidade_federativa_ibge",
-            "D3C": "ano",
-            "V": "populacao",
-        }
-    )
-    dados["codigo_uf_ibge"] = (
-        dados["codigo_uf_ibge"].astype("string").str.replace(r"\D", "", regex=True).str.zfill(2)
-    )
-    dados["ano"] = pd.to_numeric(dados["ano"], errors="coerce")
-    dados["populacao"] = pd.to_numeric(
-        dados["populacao"].astype("string").str.replace(r"\.", "", regex=True).str.replace(",", ".", regex=False),
-        errors="coerce",
-    )
-    codigo_para_uf = {
-        codigo: sigla for sigla, (_, _, codigo) in UF_MAP.items()
-    }
-    dados["uf"] = dados["codigo_uf_ibge"].map(codigo_para_uf)
-    dados = dados.dropna(subset=["uf", "ano", "populacao"]).copy()
-    dados["ano"] = dados["ano"].astype(int)
-    dados["populacao"] = dados["populacao"].astype("int64")
-    dados = dados[dados["populacao"] > 0]
-
-    resultado = dados[
-        ["ano", "uf", "unidade_federativa_ibge", "populacao"]
-    ].rename(columns={"unidade_federativa_ibge": "unidade_federativa"})
+    resultado = parsear_resposta_sidra(resposta.json())
     resultado["fonte"] = "IBGE — SIDRA, tabela 6579, variável 9324"
     resultado["data_coleta_utc"] = datetime.now(timezone.utc).isoformat()
 
@@ -80,7 +138,6 @@ def coletar_populacao(timeout: int = 120) -> pd.DataFrame:
             f"{anos_incompletos.to_dict()}. A coleta não será aceita como completa."
         )
     return resultado.sort_values(["ano", "uf"]).reset_index(drop=True)
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
