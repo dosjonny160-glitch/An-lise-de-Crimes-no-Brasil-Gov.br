@@ -14,7 +14,7 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from seguranca_publica.transform import UF_MAP  # noqa: E402
+from seguranca_publica.transform import UF_MAP, normalizar_nome  # noqa: E402
 
 SIDRA_URL = "https://apisidra.ibge.gov.br/values/t/6579/n3/all/v/9324/p/last%2022"
 
@@ -31,10 +31,7 @@ def parsear_resposta_sidra(payload: list[dict]) -> pd.DataFrame:
 
     codigos_uf = {info[2] for info in UF_MAP.values()}
     campos = {
-        str(chave): "".join(
-            ch for ch in str(rotulo).lower()
-            if ch.isalnum()
-        )
+        str(chave): normalizar_nome(rotulo)
         for chave, rotulo in cabecalho.items()
     }
 
