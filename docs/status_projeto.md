@@ -3,25 +3,37 @@
 ## Publicado no GitHub
 
 - Fonte oficial MJSP / Sinesp VDE documentada, com critérios de procedência e atribuição.
-- Script de download da versão BancoVDE configurada, com validação de domínio, integridade e manifesto.
-- Scripts de inspeção dos arquivos e transformação, com diagnóstico explícito para mudanças de leiaute.
-- Padronização defensiva de mês, UF, indicador, abrangência e medidas numéricas.
-- Testes unitários com dados de fixture sintéticos, usados apenas para validação do código.
-- Modelo analítico, recomendações de mapas, consultas Power Query e medidas DAX.
-- Pipeline de qualidade contínua configurado no GitHub Actions.
+- Script de download da versão BancoVDE configurada, com validação de domínio, integridade e manifesto SHA-256.
+- Relatório de inspeção das abas, cabeçalhos candidatos e cobertura dos arquivos.
+- Tabela mensal padronizada em data/processed/crimes_mensais.csv.
+- Relatório de qualidade da transformação e manifesto da fonte.
+- Padronização defensiva de datas, datas seriais do Excel, UF, indicador, abrangência e medidas numéricas.
+- Validações que interrompem a execução em caso de contagens textuais inesperadas ou mudança de esquema não reconhecida.
+- Testes unitários com dados de fixture sintéticos, usados apenas para validar o código.
+- Modelo analítico, consultas Power Query, medidas DAX e recomendações para o Power BI.
+- Pipeline de qualidade contínua e atualização de dados no GitHub Actions.
 
-## Execução dos dados reais
+## Evidência do snapshot publicado
 
-A execução automatizada mais recente ainda está na etapa de download da fonte oficial do MJSP. As etapas de inspeção, transformação, validação e publicação ainda não foram concluídas. Até a conclusão dessas etapas, não há snapshot analítico final publicado e os números não devem ser apresentados como resultados do projeto.
+A execução do BancoVDE 2026 concluiu com status validado:
 
-## Próximas etapas para concluir a entrega
+| Controle | Resultado |
+|---|---:|
+| Linhas na planilha inspecionada | 756.623 |
+| Linhas após padronização | 752.941 |
+| Duplicatas exatas removidas | 3.682 |
+| UFs presentes | 27 |
+| Abas com falhas | 0 |
+| Ano processado | 2026 (parcial) |
 
-1. Concluir o download da planilha BancoVDE e validar o arquivo recebido.
-2. Executar a inspeção e conferir abas, cabeçalhos e cobertura temporal/geográfica.
-3. Executar a transformação; corrigir novas variantes de esquema documentando os aliases.
-4. Conferir a cobertura de meses/UFs, a unidade de cada indicador e possíveis totais estaduais somados com dados municipais.
-5. Validar os resultados agregados contra a planilha oficial de origem.
-6. Importar os dados no Power BI Desktop e conferir os mapas e medidas.
-7. Publicar imagens de prévia e, se a validação visual for concluída, o arquivo PBIX.
+O relatório também registra 130.244 linhas com valor de ocorrências preenchido e 618.911 com valor de vítimas preenchido. São contagens de disponibilidade dos campos, não somas das ocorrências ou das vítimas.
 
-Os arquivos oficiais brutos não são versionados neste repositório. O PBIX e os números finais não são apresentados como concluídos sem a execução e conferência da base oficial.
+## Pendências para concluir o projeto
+
+1. Conferir amostras da tabela processada contra a planilha oficial, incluindo ocorrências, vítimas e desagregações.
+2. Revisar se as linhas estaduais e municipais não estão sendo somadas na mesma visualização.
+3. Finalizar o relatório no Power BI Desktop e verificar manualmente a geocodificação do mapa.
+4. Validar medidas, filtros e tooltips por indicador e por tipo de medida.
+5. Publicar imagens de prévia e o PBIX somente depois da conferência visual.
+
+O arquivo Excel oficial não é versionado no GitHub. O ano de 2026 é parcial e pode receber retificações do MJSP; comparações históricas devem usar períodos equivalentes. O snapshot de dados está publicado, mas o dashboard Power BI ainda não está concluído.
