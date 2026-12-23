@@ -1,0 +1,12 @@
+{
+  "fonte": "Ministério da Justiça e Segurança Pública — BancoVDE / Sinesp",
+  "pagina_fonte": "https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/download/dnsp-base-de-dados/",
+  "url_download": "https://www.gov.br/mj/pt-br/assuntos/sua-seguranca/seguranca-publica/estatistica/download/dnsp-base-de-dados/bancovde-2026.xlsx/@@download/file",
+  "licenca": "Creative Commons Atribuição (CC BY), conforme catálogo oficial do conjunto Sinesp",
+  "ano_publicacao": 2026,
+  "arquivo": "BancoVDE 2026.xlsx",
+  "bytes": 24876483,
+  "sha256": "c05614bc1d7bb6cc4bc07ff2a2a5e7c7cf1413a34a6d3e45d23cc71fc9d86003",
+  "coletado_em_utc": "2026-12-23T00:16:11.173224+00:00",
+  "observacao": "Planilha oficial BancoVDE; inclui indicadores e períodos conforme a publicação. A cobertura de cada indicador e UF depende da consolidação do MJSP."
+}

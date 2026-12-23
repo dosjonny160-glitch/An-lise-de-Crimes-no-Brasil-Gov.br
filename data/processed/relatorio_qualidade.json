@@ -1,0 +1,58 @@
+{
+  "fonte": "MJSP — Sinesp VDE / arquivos BancoVDE",
+  "arquivos": [
+    {
+      "nome": "BancoVDE 2026.xlsx",
+      "sha256": "c05614bc1d7bb6cc4bc07ff2a2a5e7c7cf1413a34a6d3e45d23cc71fc9d86003",
+      "abas_processadas": [
+        {
+          "nome": "2026",
+          "linhas": 756623
+        }
+      ]
+    }
+  ],
+  "abas_ignoradas": [],
+  "falhas": [],
+  "qualidade": {
+    "status": "validado",
+    "linhas_finais": 752941,
+    "linhas_duplicadas_exatas_removidas": 3682,
+    "ufs_presentes": [
+      "AC",
+      "AL",
+      "AM",
+      "AP",
+      "BA",
+      "CE",
+      "DF",
+      "ES",
+      "GO",
+      "MA",
+      "MG",
+      "MS",
+      "MT",
+      "PA",
+      "PB",
+      "PE",
+      "PI",
+      "PR",
+      "RJ",
+      "RN",
+      "RO",
+      "RR",
+      "RS",
+      "SC",
+      "SE",
+      "SP",
+      "TO"
+    ],
+    "quantidade_ufs": 27,
+    "anos_presentes": [
+      2026
+    ],
+    "total_ocorrencias_disponivel": 130244,
+    "total_vitimas_disponivel": 618911,
+    "fonte_e_medida": "Ocorrências e vítimas são mantidas em colunas diferentes; não devem ser somadas entre si."
+  }
+}

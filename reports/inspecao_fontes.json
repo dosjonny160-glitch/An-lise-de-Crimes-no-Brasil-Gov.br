@@ -1,0 +1,102 @@
+{
+  "fonte": "MJSP — Sinesp VDE / BancoVDE",
+  "arquivos": [
+    {
+      "arquivo": "BancoVDE 2026.xlsx",
+      "tamanho_bytes": 24876483,
+      "sha256": "c05614bc1d7bb6cc4bc07ff2a2a5e7c7cf1413a34a6d3e45d23cc71fc9d86003",
+      "abas": [
+        {
+          "nome": "2026",
+          "cabecalho_candidato_linha_zero_based": 0,
+          "shape": [
+            30,
+            14
+          ],
+          "amostra_inicial": [
+            [
+              "uf",
+              "municipio",
+              "evento",
+              "data_referencia",
+              "agente",
+              "arma",
+              "faixa_etaria",
+              "feminino",
+              "masculino",
+              "nao_informado",
+              "total_vitima",
+              "total",
+              "total_peso",
+              "abrangencia"
+            ],
+            [
+              "AC",
+              "ACRELÂNDIA",
+              "Feminicídio",
+              "2026-01-01 00:00:00",
+              "",
+              "",
+              "",
+              "0",
+              "0",
+              "0",
+              "0",
+              "",
+              "",
+              "Estadual"
+            ],
+            [
+              "AC",
+              "ACRELÂNDIA",
+              "Feminicídio",
+              "2026-02-01 00:00:00",
+              "",
+              "",
+              "",
+              "0",
+              "0",
+              "0",
+              "0",
+              "",
+              "",
+              "Estadual"
+            ],
+            [
+              "AC",
+              "ACRELÂNDIA",
+              "Feminicídio",
+              "2026-03-01 00:00:00",
+              "",
+              "",
+              "",
+              "0",
+              "0",
+              "0",
+              "0",
+              "",
+              "",
+              "Estadual"
+            ],
+            [
+              "AC",
+              "ACRELÂNDIA",
+              "Feminicídio",
+              "2026-04-01 00:00:00",
+              "",
+              "",
+              "",
+              "0",
+              "0",
+              "0",
+              "0",
+              "",
+              "",
+              "Estadual"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
