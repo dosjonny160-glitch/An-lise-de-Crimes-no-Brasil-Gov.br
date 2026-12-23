@@ -2,7 +2,7 @@
 
 Projeto de análise exploratória e visualização de indicadores de segurança pública por Unidade da Federação, com foco em séries mensais, comparação territorial e mapas no Power BI. A fonte principal é o conjunto **Dados Nacionais de Segurança Pública / Sinesp VDE**, publicado pelo Ministério da Justiça e Segurança Pública (MJSP).
 
-> **Integridade e rastreabilidade:** este repositório contém documentação, critérios de interpretação, scripts de ingestão e preparação, testes, modelo analítico e medidas para o Power BI. As planilhas oficiais não são incorporadas ao GitHub por tamanho e por poderem ser atualizadas pelo MJSP. A execução automatizada de ingestão ainda está em andamento; até que a transformação, os testes e a publicação terminem com sucesso, não há snapshot analítico final a apresentar. Não há estatísticas sintéticas apresentadas como dados oficiais. O arquivo PBIX só deverá ser publicado após importar a versão efetivamente baixada, conferir a cobertura e validar os mapas.
+> **Integridade e rastreabilidade:** o repositório já contém um snapshot processado do BancoVDE 2026, obtido da fonte oficial do MJSP e publicado com relatório de qualidade, inspeção e manifesto SHA-256. A planilha bruta não é versionada por tamanho e por poder ser atualizada pelo Ministério. O Power BI ainda precisa ser montado e validado visualmente contra a origem antes de o projeto ser considerado concluído. Não há estatísticas sintéticas apresentadas como dados oficiais.
 
 ## Fonte oficial
 
@@ -58,6 +58,25 @@ Ocorrências e vítimas não são intercambiáveis. Não somar uma coluna de oco
 - A série de 2015–2018 pode conter definições e padrões de registro diferentes; use 2019 em diante como recorte analítico inicial.
 - Valores podem ser retificados após a data de extração. Preserve nome do arquivo, data de download e hash SHA-256 quando atualizar o dashboard.
 
+## Snapshot processado — BancoVDE 2026
+
+A execução automatizada concluiu o download da planilha oficial, a inspeção da aba, a padronização, os testes e a publicação dos artefatos agregados.
+
+| Indicador de processamento | Resultado |
+|---|---:|
+| Linhas lidas da planilha | 756.623 |
+| Linhas na tabela padronizada | 752.941 |
+| Duplicatas exatas removidas | 3.682 |
+| Unidades da Federação presentes | 27 |
+| Ano de referência | 2026 (parcial) |
+| Abas com falha de transformação | 0 |
+
+O relatório registra 130.244 linhas com o campo de ocorrências preenchido e 618.911 com o campo de vítimas preenchido. Esses números representam disponibilidade de campos na tabela — não são totais de crimes nem totais de vítimas. As duas medidas permanecem separadas e não devem ser somadas.
+
+Arquivos de evidência: [tabela padronizada](data/processed/crimes_mensais.csv) · [relatório de qualidade](data/processed/relatorio_qualidade.json) · [inspeção da fonte](reports/inspecao_fontes.json) · [manifesto de download e hash](data/raw/manifesto_mjsp.json).
+
+Como 2026 é um período parcial e a cobertura pode ser atualizada pelo MJSP, não compare o ano diretamente com anos completos sem igualar o intervalo de meses. O PBIX e as imagens do dashboard ainda não estão publicados.
+
 ## Arquitetura de dados
 
 O script de preparação lê as planilhas anuais baixadas do portal, inspeciona suas abas e cabeçalhos, identifica campos de UF, município, indicador, mês e medidas disponíveis, e produz uma tabela padronizada. Se a estrutura da planilha não corresponder aos campos esperados, a execução falha com uma mensagem de diagnóstico — não cria colunas ou valores por suposição.
@@ -110,7 +129,6 @@ Campos padronizados:
 ├── requirements.txt
 ├── pyproject.toml
 ├── .gitignore
-├── pyproject.toml
 └── requirements.txt
 ~~~
 
