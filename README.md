@@ -2,7 +2,7 @@
 
 Projeto de análise exploratória e visualização de indicadores de segurança pública por Unidade da Federação, com foco em séries mensais, comparação territorial e mapas no Power BI. A fonte principal é o conjunto **Dados Nacionais de Segurança Pública / Sinesp VDE**, publicado pelo Ministério da Justiça e Segurança Pública (MJSP).
 
-> **Integridade e rastreabilidade:** este repositório entrega documentação, critérios de interpretação, preparação reprodutível dos arquivos Excel, modelo analítico e medidas para o Power BI. As planilhas oficiais não são incorporadas ao GitHub por tamanho e por poderem ser atualizadas pelo MJSP. Não há estatísticas sintéticas apresentadas como dados oficiais. O arquivo PBIX só deverá ser publicado após importar a versão efetivamente baixada, conferir a cobertura e validar os mapas.
+> **Integridade e rastreabilidade:** este repositório contém documentação, critérios de interpretação, scripts de ingestão e preparação, testes, modelo analítico e medidas para o Power BI. As planilhas oficiais não são incorporadas ao GitHub por tamanho e por poderem ser atualizadas pelo MJSP. A execução automatizada de ingestão ainda está em andamento; até que a transformação, os testes e a publicação terminem com sucesso, não há snapshot analítico final a apresentar. Não há estatísticas sintéticas apresentadas como dados oficiais. O arquivo PBIX só deverá ser publicado após importar a versão efetivamente baixada, conferir a cobertura e validar os mapas.
 
 ## Fonte oficial
 
@@ -100,6 +100,7 @@ Campos padronizados:
 │   ├── power_query/README.md
 │   └── tema_seguranca_publica.json
 ├── scripts/
+│   ├── 00_baixar_base_vde.py
 │   ├── 01_inspecionar_bases.py
 │   └── 02_preparar_bases.py
 ├── src/seguranca_publica/
@@ -128,14 +129,13 @@ python -m venv .venv
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 
-# 1. Baixe os arquivos anuais BancoVDE na página oficial e salve em data/raw/
-# 2. Colete a população residente por UF via API SIDRA:
-python scripts/03_coletar_populacao_ibge.py
+# 1. Baixe a versão BancoVDE configurada a partir da fonte oficial e registre o manifesto:
+python scripts/00_baixar_base_vde.py
 
-# 3. Inspecione as abas, colunas e cobertura dos arquivos:
+# 2. Inspecione as abas, colunas e cobertura dos arquivos:
 python scripts/01_inspecionar_bases.py
 
-# 4. Padronize os dados e gere o CSV para o Power BI:
+# 3. Padronize os dados e gere a tabela analítica:
 python scripts/02_preparar_bases.py
 
 # 4. Valide o projeto:
@@ -172,6 +172,6 @@ Para mapas, use a dimensão de UFs com nome completo e país “Brasil”. Class
 
 ## Atualização automatizada de dados reais
 
-Execute `python scripts/00_baixar_base_vde.py`, depois `python scripts/01_inspecionar_bases.py` e `python scripts/02_preparar_bases.py`. O workflow `.github/workflows/atualizar-dados-vde.yml` executa essas etapas, testa o pipeline e publica somente a tabela tratada, os relatórios e o manifesto de procedência. Os XLSX e o ZIP bruto permanecem fora do Git.
+Execute `python scripts/00_baixar_base_vde.py`, depois `python scripts/01_inspecionar_bases.py` e `python scripts/02_preparar_bases.py`. O workflow `.github/workflows/atualizar-dados-vde.yml` automatiza essas etapas. A execução registrada ainda está na etapa de download da fonte oficial; inspeção, transformação, testes e publicação ainda não foram concluídos. Portanto, não apresente uma tabela final como entregue até que o workflow termine com sucesso. Os XLSX e o ZIP bruto permanecem fora do Git.
 
 Consulte [data/attribution.md](data/attribution.md) para licença e atribuição da fonte.
