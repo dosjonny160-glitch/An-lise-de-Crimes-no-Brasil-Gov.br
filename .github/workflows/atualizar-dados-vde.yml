@@ -15,6 +15,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   atualizar-vde:
     runs-on: ubuntu-latest
@@ -52,4 +56,5 @@ jobs:
             exit 0
           fi
           git commit -m "data: publish attributed Sinesp VDE aggregates"
+          git pull --rebase origin main
           git push origin main
