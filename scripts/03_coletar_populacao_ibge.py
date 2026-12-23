@@ -20,7 +20,7 @@ from urllib3.util.retry import Retry
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from seguranca_publica.transform import UF_BY_CODE, UF_MAP  # noqa: E402
+from seguranca_publica.transform import UF_BY_CODE, UF_MAP, normalizar_nome  # noqa: E402
 
 SIDRA_URL = (
     "https://apisidra.ibge.gov.br/values/t/6579/n3/all/v/9324/"
