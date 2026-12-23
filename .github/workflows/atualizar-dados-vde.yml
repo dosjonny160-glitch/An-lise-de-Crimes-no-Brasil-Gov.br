@@ -56,5 +56,5 @@ jobs:
             exit 0
           fi
           git commit -m "data: publish attributed Sinesp VDE aggregates"
-          git pull --rebase origin main
+          git pull --rebase -X theirs origin main
           git push origin main
