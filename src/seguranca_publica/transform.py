@@ -154,9 +154,24 @@ def _quantidade(serie: pd.Series | None, tamanho: int) -> pd.Series:
     if serie is None:
         return pd.Series([pd.NA] * tamanho, dtype="Float64")
     texto = serie.astype("string").str.strip()
+    tokens_ausentes = {
+        "", "-", "—", "...", "x", "n/a", "na", "ni", "n.i.",
+        "não informado", "nao informado", "sem informação", "sem informacao",
+    }
+    ausentes = serie.isna() | texto.str.casefold().isin(tokens_ausentes)
     texto = texto.str.replace(r"\.(?=\d{3}(?:\D|$))", "", regex=True)
     texto = texto.str.replace(",", ".", regex=False)
     numero = pd.to_numeric(texto, errors="coerce").astype("Float64")
+
+    invalidos = ~ausentes & numero.isna()
+    if invalidos.any():
+        exemplos = serie.loc[invalidos].astype(str).head(5).tolist()
+        raise ValueError(
+            f"Campo de contagem contém valores não numéricos: {exemplos}"
+        )
+    numero = numero.mask(ausentes, pd.NA)
+    if numero.isin([float("inf"), float("-inf")]).any():
+        raise ValueError("Campos de contagem não podem conter valores infinitos.")
     if (numero.dropna() < 0).any():
         raise ValueError("Campos de contagem não podem conter valores negativos.")
     fracionarios = numero.dropna() % 1 != 0
