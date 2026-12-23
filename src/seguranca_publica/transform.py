@@ -127,8 +127,8 @@ def parsear_mes(valor: object) -> pd.Timestamp | pd.NaT:
     # Algumas planilhas entregam datas como serial numérico do Excel.
     if isinstance(valor, Real) and not isinstance(valor, bool):
         numero = float(valor)
-        if numero.is_integer() and 20000 <= numero <= 80000:
-            data_excel = pd.Timestamp("1899-12-30") + pd.to_timedelta(int(numero), unit="D")
+        if 20000 <= numero <= 80000:
+            data_excel = pd.Timestamp("1899-12-30") + pd.to_timedelta(numero, unit="D")
             return data_excel.to_period("M").to_timestamp()
 
     texto = str(valor).strip()
@@ -148,10 +148,10 @@ def parsear_mes(valor: object) -> pd.Timestamp | pd.NaT:
         if 1 <= int(mes) <= 12:
             return pd.Timestamp(year=int(ano), month=int(mes), day=1)
 
-    if re.fullmatch(r"\d{4,5}(?:\.0+)?", texto):
-        numero = float(texto)
-        if numero.is_integer() and 20000 <= numero <= 80000:
-            return (pd.Timestamp("1899-12-30") + pd.to_timedelta(int(numero), unit="D")).to_period("M").to_timestamp()
+    if re.fullmatch(r"\d{4,5}(?:[.,]\d+)?", texto):
+        numero = float(texto.replace(",", "."))
+        if 20000 <= numero <= 80000:
+            return (pd.Timestamp("1899-12-30") + pd.to_timedelta(numero, unit="D")).to_period("M").to_timestamp()
     data = pd.to_datetime(texto, errors="coerce", dayfirst=True)
     if pd.isna(data):
         return pd.NaT
