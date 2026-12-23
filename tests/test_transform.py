@@ -106,9 +106,10 @@ def test_padronizar_planilha_trata_tokens_de_ausencia_sem_transformar_em_zero():
     assert result.loc[1, "total_ocorrencias"] == 4
 
 
-def test_parsear_mes_interpreta_serial_excel_inteiro_e_decimal():
+def test_parsear_mes_interpreta_serial_excel_inteiro_e_com_horario():
     serial = int((pd.Timestamp("2025-01-15") - pd.Timestamp("1899-12-30")).days)
     esperado = pd.Timestamp("2025-01-01")
     assert parsear_mes(serial) == esperado
-    assert parsear_mes(float(serial)) == esperado
+    assert parsear_mes(float(serial) + 0.5) == esperado
     assert parsear_mes(f"{serial}.0") == esperado
+    assert parsear_mes(f"{serial},5") == esperado
