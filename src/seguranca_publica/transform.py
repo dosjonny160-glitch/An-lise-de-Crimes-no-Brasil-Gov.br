@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from datetime import date, datetime
+from numbers import Real
 from typing import Any
 
 import pandas as pd
@@ -123,6 +124,13 @@ def parsear_mes(valor: object) -> pd.Timestamp | pd.NaT:
     if isinstance(valor, (pd.Timestamp, datetime, date)):
         return pd.Timestamp(valor).to_period("M").to_timestamp()
 
+    # Algumas planilhas entregam datas como serial numérico do Excel.
+    if isinstance(valor, Real) and not isinstance(valor, bool):
+        numero = float(valor)
+        if numero.is_integer() and 20000 <= numero <= 80000:
+            data_excel = pd.Timestamp("1899-12-30") + pd.to_timedelta(int(numero), unit="D")
+            return data_excel.to_period("M").to_timestamp()
+
     texto = str(valor).strip()
     if not texto:
         return pd.NaT
@@ -140,10 +148,10 @@ def parsear_mes(valor: object) -> pd.Timestamp | pd.NaT:
         if 1 <= int(mes) <= 12:
             return pd.Timestamp(year=int(ano), month=int(mes), day=1)
 
-    if re.fullmatch(r"\d{4,5}", texto):
-        numero = int(texto)
-        if 20000 <= numero <= 80000:
-            return (pd.Timestamp("1899-12-30") + pd.to_timedelta(numero, unit="D")).to_period("M").to_timestamp()
+    if re.fullmatch(r"\d{4,5}(?:\.0+)?", texto):
+        numero = float(texto)
+        if numero.is_integer() and 20000 <= numero <= 80000:
+            return (pd.Timestamp("1899-12-30") + pd.to_timedelta(int(numero), unit="D")).to_period("M").to_timestamp()
     data = pd.to_datetime(texto, errors="coerce", dayfirst=True)
     if pd.isna(data):
         return pd.NaT
