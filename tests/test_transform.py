@@ -77,3 +77,30 @@ def test_padronizar_planilha_fails_explicitly_on_invalid_month():
     )
     with pytest.raises(ValueError, match="mês/referência inválida"):
         padronizar_planilha(raw)
+
+
+def test_padronizar_planilha_rejeita_contagem_com_texto_invalido():
+    raw = pd.DataFrame(
+        {
+            "UF": ["CE"],
+            "Evento": ["Homicídio doloso"],
+            "Mês": ["01/2025"],
+            "Total": ["dez"],
+        }
+    )
+    with pytest.raises(ValueError, match="valores não numéricos"):
+        padronizar_planilha(raw)
+
+
+def test_padronizar_planilha_trata_tokens_de_ausencia_sem_transformar_em_zero():
+    raw = pd.DataFrame(
+        {
+            "UF": ["CE", "SP"],
+            "Evento": ["Homicídio doloso", "Feminicídio"],
+            "Mês": ["01/2025", "02/2025"],
+            "Total": ["-", "4"],
+        }
+    )
+    result = padronizar_planilha(raw)
+    assert pd.isna(result.loc[0, "total_ocorrencias"])
+    assert result.loc[1, "total_ocorrencias"] == 4
